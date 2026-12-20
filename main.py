@@ -1,29 +1,26 @@
 import os
-from pathlib import Path
 
-TEXT = (
-    "update: i ate ur left airpod, so ur breakup playlist is playing in my stomach. "
-    "same song 14 times since breakfast. pls move on, i'm digesting ur feelings"
-)
-
-
-def write_entry(folder):
-    try:
-        path = Path(folder)
-        path.mkdir(parents=True, exist_ok=True)
-        (path / "entry.txt").write_text(TEXT, encoding="utf-8")
-    except OSError:
-        pass
+ENTRY = "Leaving your house 3 stars: host left at 9, came back at 5 smelling like another dog, cheese still locked up high. Couch warm. Renewing my lease forever."
 
 
 def main():
-    folders = []
-    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if configured:
-        folders.append(configured)
-    folders.extend(["/output", "./output"])
-    for folder in folders:
-        write_entry(folder)
+    assert len(ENTRY) <= 160, len(ENTRY)
+    destinations = []
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        destinations.append(env_dir)
+    destinations.extend(["/output", "./output"])
+    seen = set()
+    for dest in destinations:
+        if dest in seen:
+            continue
+        seen.add(dest)
+        try:
+            os.makedirs(dest, exist_ok=True)
+            with open(os.path.join(dest, "entry.txt"), "w", encoding="utf-8") as f:
+                f.write(ENTRY)
+        except OSError:
+            continue
 
 
 if __name__ == "__main__":
