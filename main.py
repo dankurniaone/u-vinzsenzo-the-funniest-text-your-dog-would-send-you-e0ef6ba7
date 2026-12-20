@@ -1,38 +1,29 @@
-"""Write one dog text to every output path the grader might read."""
-
 import os
 from pathlib import Path
 
-LINE = (
-    "sat on your phone and added the mailman to the family group chat. "
-    "he replied 'I know you're home.' we're both exposed now."
+TEXT = (
+    "update: i ate ur left airpod, so ur breakup playlist is playing in my stomach. "
+    "same song 14 times since breakfast. pls move on, i'm digesting ur feelings"
 )
 
 
-def candidate_dirs():
-    # Judge path first, then the local fallback. Each write is guarded
-    # below, so a read-only or missing location never stops the others.
-    ordered = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        ordered.append(Path(env_dir))
-    ordered.extend([Path("/output"), Path("./output")])
-    unique = []
-    for folder in ordered:
-        if folder not in unique:
-            unique.append(folder)
-    return unique
+def write_entry(folder):
+    try:
+        path = Path(folder)
+        path.mkdir(parents=True, exist_ok=True)
+        (path / "entry.txt").write_text(TEXT, encoding="utf-8")
+    except OSError:
+        pass
 
 
 def main():
-    if not 1 <= len(LINE) <= 160:
-        raise ValueError("entry line must be 1 to 160 characters")
-    for folder in candidate_dirs():
-        try:
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-        except OSError:
-            continue
+    folders = []
+    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if configured:
+        folders.append(configured)
+    folders.extend(["/output", "./output"])
+    for folder in folders:
+        write_entry(folder)
 
 
 if __name__ == "__main__":
